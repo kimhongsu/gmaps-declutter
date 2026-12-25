@@ -1,35 +1,20 @@
 {
   "extName": { "message": "Google Maps Declutter" },
   "extDescription": { "message": "Toggle saved places (Favorites, Want to Visit, etc.) on Google Maps with one click." },
-  "popupTitle": { "message": "Maps Declutter" },
-  "statusVisibleTitle": { "message": "Places are visible" },
-  "statusVisibleDetail": { "message": "All saved lists shown on map." },
-  "statusHiddenTitle": { "message": "Places are hidden" },
-  "statusHiddenDetail": { "message": "Your map is decluttered." },
-  "btnHide": { "message": "🧹 Hide All" },
-  "btnShow": { "message": "📍 Show All" },
-  "debugShow": { "message": "Show Debug Log" },
-  "debugHide": { "message": "Hide Debug Log" },
-  "notMaps": { "message": "Navigate to Google Maps first, then click this extension." },
-  "footer": { "message": "Click Hide/Show to toggle saved places" },
+  "actionTitle": { "message": "Hide or show saved places" },
+  "notMaps": { "message": "Open Google Maps first, then click this icon." },
   "resultHidden": {
-    "message": "✓ Toggled $COUNT$ list(s) to hidden.",
+    "message": "Hid $COUNT$ saved list(s)",
     "placeholders": { "count": { "content": "$1" } }
   },
   "resultShown": {
-    "message": "✓ Toggled $COUNT$ list(s) back to visible.",
+    "message": "Showing $COUNT$ saved list(s)",
     "placeholders": { "count": { "content": "$1" } }
   },
-  "resultPartial": {
-    "message": "Partially done: $COUNT$ list(s) toggled. $ERRORS$",
-    "placeholders": { "count": { "content": "$1" }, "errors": { "content": "$2" } }
-  },
-  "errNoneToggled": { "message": "No lists were toggled. They may already be in this state." },
-  "errNoResult": { "message": "No result returned from the page. Try refreshing Google Maps." },
   "errInjection": {
-    "message": "Script injection failed: $ERROR$",
+    "message": "Could not run on this page: $ERROR$",
     "placeholders": { "error": { "content": "$1" } }
   },
-  "errNoSavedButton": { "message": "Could not find the 'Saved' button. Make sure you're signed into Google Maps and the sidebar is visible." },
-  "errNoMenuButtons": { "message": "Found Saved panel but no list menu buttons." }
+  "errNoSavedButton": { "message": "Could not find the Saved button in the Google Maps sidebar." },
+  "errNoLists": { "message": "No saved lists to change. Check that you're signed in to Google Maps." }
 }

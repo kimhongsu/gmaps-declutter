@@ -18,7 +18,7 @@ One click and your map is clean again:
 
 ![After — clean map](screenshot-after.png)
 
-Maps Declutter uses Google Maps' own "Hide on your map" feature to toggle all your saved lists at once. Click **Hide** to declutter, click **Show** to bring everything back.
+Maps Declutter uses Google Maps' own "Hide on your map" feature to toggle all your saved lists at once. Click the icon to declutter, click it again to bring everything back.
 
 ## How It Works
 
@@ -52,14 +52,14 @@ See [INSTALL.md](INSTALL.md) for detailed instructions for each browser, includi
 
 1. Navigate to [Google Maps](https://www.google.com/maps)
 2. Click the Maps Declutter icon in your toolbar
-3. Click **Hide** to hide all saved places
-4. Click **Show** to restore them
+   - If any saved list is on the map, all of them are hidden
+   - If they are all hidden already, all of them are shown
 
 ## Supported Languages
 
-Works with the Google Maps interface in **English** and **Korean (한국어)**. The popup follows your browser's language.
+Works with the Google Maps interface in **English** and **Korean (한국어)**. Messages follow your browser's language.
 
-Google 지도가 한국어로 표시되어 있어도 그대로 사용할 수 있습니다. 팝업에서 **모두 숨기기** 또는 **모두 표시**를 누르세요.
+Google 지도가 한국어로 표시되어 있어도 그대로 사용할 수 있습니다. 툴바 아이콘을 한 번 누르면 모두 숨기고, 다시 누르면 모두 표시합니다.
 
 ## Permissions
 
@@ -67,7 +67,6 @@ Google 지도가 한국어로 표시되어 있어도 그대로 사용할 수 있
 |-----------|-----|
 | `activeTab` | Interact with the current Google Maps tab |
 | `scripting` | Inject the toggle script into Maps |
-| `storage` | Remember your toggle preference |
 | `host_permissions` (google.com/maps) | Access the Maps page DOM to find and hide markers |
 
 **This extension collects no data.** It runs entirely locally in your browser.
@@ -77,9 +76,8 @@ Google 지도가 한국어로 표시되어 있어도 그대로 사용할 수 있
 ```
 gmaps-declutter/
   manifest.json   — Extension manifest (Manifest V3)
-  popup.html      — Extension popup UI
-  popup.js        — Popup logic, injects toggle script into Maps
-  _locales/       — Popup text (English, Korean)
+  background.js   — Runs on icon click, toggles the lists in the Maps page
+  _locales/       — Messages (English, Korean)
   icons/          — Extension icons (16, 32, 48, 128px)
 ```
 
