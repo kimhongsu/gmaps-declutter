@@ -1,0 +1,35 @@
+{
+  "extName": { "message": "Google Maps Declutter" },
+  "extDescription": { "message": "Google 지도에 저장한 장소(즐겨찾기, 가고 싶은 장소 등)를 한꺼번에 숨기거나 다시 표시합니다." },
+  "popupTitle": { "message": "Google 지도 정리" },
+  "statusVisibleTitle": { "message": "저장한 장소 표시 중" },
+  "statusVisibleDetail": { "message": "저장 목록이 지도에 표시됩니다." },
+  "statusHiddenTitle": { "message": "저장한 장소 숨김" },
+  "statusHiddenDetail": { "message": "저장 목록을 지도에서 숨겼습니다." },
+  "btnHide": { "message": "🧹 모두 숨기기" },
+  "btnShow": { "message": "📍 모두 표시" },
+  "debugShow": { "message": "디버그 로그 보기" },
+  "debugHide": { "message": "디버그 로그 닫기" },
+  "notMaps": { "message": "먼저 Google 지도를 연 다음 이 확장 프로그램을 클릭하세요." },
+  "footer": { "message": "저장한 장소를 숨기거나 표시합니다" },
+  "resultHidden": {
+    "message": "✓ 목록 $COUNT$개를 숨겼습니다.",
+    "placeholders": { "count": { "content": "$1" } }
+  },
+  "resultShown": {
+    "message": "✓ 목록 $COUNT$개를 다시 표시했습니다.",
+    "placeholders": { "count": { "content": "$1" } }
+  },
+  "resultPartial": {
+    "message": "일부만 완료: 목록 $COUNT$개를 변경했습니다. $ERRORS$",
+    "placeholders": { "count": { "content": "$1" }, "errors": { "content": "$2" } }
+  },
+  "errNoneToggled": { "message": "변경한 목록이 없습니다. 이미 같은 상태일 수 있습니다." },
+  "errNoResult": { "message": "페이지에서 결과를 받지 못했습니다. Google 지도를 새로고침해 보세요." },
+  "errInjection": {
+    "message": "스크립트를 실행하지 못했습니다: $ERROR$",
+    "placeholders": { "error": { "content": "$1" } }
+  },
+  "errNoSavedButton": { "message": "'저장됨' 버튼을 찾지 못했습니다. Google 지도에 로그인되어 있고 사이드바가 보이는지 확인하세요." },
+  "errNoMenuButtons": { "message": "저장됨 패널은 열었지만 목록 메뉴 버튼을 찾지 못했습니다." }
+}

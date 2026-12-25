@@ -55,6 +55,12 @@ See [INSTALL.md](INSTALL.md) for detailed instructions for each browser, includi
 3. Click **Hide** to hide all saved places
 4. Click **Show** to restore them
 
+## Supported Languages
+
+Works with the Google Maps interface in **English** and **Korean (한국어)**. The popup follows your browser's language.
+
+Google 지도가 한국어로 표시되어 있어도 그대로 사용할 수 있습니다. 팝업에서 **모두 숨기기** 또는 **모두 표시**를 누르세요.
+
 ## Permissions
 
 | Permission | Why |
@@ -73,6 +79,7 @@ gmaps-declutter/
   manifest.json   — Extension manifest (Manifest V3)
   popup.html      — Extension popup UI
   popup.js        — Popup logic, injects toggle script into Maps
+  _locales/       — Popup text (English, Korean)
   icons/          — Extension icons (16, 32, 48, 128px)
 ```
 

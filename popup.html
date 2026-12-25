@@ -202,25 +202,25 @@
   <div id="mainUI">
     <div class="header">
       <span class="logo">🗺️</span>
-      <h1>Maps Declutter</h1>
+      <h1 data-i18n="popupTitle">Maps Declutter</h1>
     </div>
 
     <div class="status-bar">
       <span class="icon" id="statusIcon">📍</span>
       <div class="text" id="statusText">
-        <strong>Places are visible</strong>
-        All saved lists shown on map.
+        <strong data-i18n="statusVisibleTitle">Places are visible</strong>
+        <span data-i18n="statusVisibleDetail">All saved lists shown on map.</span>
       </div>
     </div>
 
     <div class="buttons">
-      <button class="btn-hide" id="btnHide">🧹 Hide All</button>
-      <button class="btn-show" id="btnShow">📍 Show All</button>
+      <button class="btn-hide" id="btnHide" data-i18n="btnHide">🧹 Hide All</button>
+      <button class="btn-show" id="btnShow" data-i18n="btnShow">📍 Show All</button>
     </div>
 
     <div class="result-msg" id="resultMsg"></div>
 
-    <button class="debug-toggle" id="toggleDebug">Show Debug Log</button>
+    <button class="debug-toggle" id="toggleDebug" data-i18n="debugShow">Show Debug Log</button>
     <div class="debug-panel" id="debugPanel">
       <pre class="debug-log" id="debugLog"></pre>
     </div>
@@ -228,10 +228,10 @@
 
   <div id="notMaps" class="not-maps">
     <div class="emoji">🗺️</div>
-    <p>Navigate to <strong>Google Maps</strong> first,<br>then click this extension.</p>
+    <p data-i18n="notMaps">Navigate to Google Maps first, then click this extension.</p>
   </div>
 
-  <div class="footer">v3.1 — Click Hide/Show to toggle saved places</div>
+  <div class="footer">v3.2 — <span data-i18n="footer">Click Hide/Show to toggle saved places</span></div>
 
   <script src="popup.js"></script>
 </body>

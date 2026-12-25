@@ -1,7 +1,14 @@
-// popup.js — Google Maps Declutter v3.1
+// popup.js — Google Maps Declutter v3.2
 // Restored v2 working flow + fixed final "Hide/Show on map" click
 
+const t = (key, ...subs) => chrome.i18n.getMessage(key, subs.map(String));
+
 document.addEventListener("DOMContentLoaded", async () => {
+  document.documentElement.lang = chrome.i18n.getUILanguage();
+  for (const el of document.querySelectorAll("[data-i18n]")) {
+    el.textContent = t(el.dataset.i18n);
+  }
+
   const btnHide = document.getElementById("btnHide");
   const btnShow = document.getElementById("btnShow");
   const resultMsg = document.getElementById("resultMsg");
@@ -19,7 +26,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     toggleDebug.addEventListener("click", () => {
       debugVisible = !debugVisible;
       debugPanel.style.display = debugVisible ? "block" : "none";
-      toggleDebug.textContent = debugVisible ? "Hide Debug Log" : "Show Debug Log";
+      toggleDebug.textContent = t(debugVisible ? "debugHide" : "debugShow");
     });
   }
 
@@ -43,12 +50,20 @@ document.addEventListener("DOMContentLoaded", async () => {
     return;
   }
 
+  function showStatus(hidden) {
+    statusIcon.textContent = hidden ? "🧹" : "📍";
+    const title = document.createElement("strong");
+    title.textContent = t(hidden ? "statusHiddenTitle" : "statusVisibleTitle");
+    statusText.replaceChildren(
+      title,
+      t(hidden ? "statusHiddenDetail" : "statusVisibleDetail")
+    );
+  }
+
   // Load previous state
   const stored = await chrome.storage.local.get(["declutterHidden"]);
   if (stored.declutterHidden) {
-    statusIcon.textContent = "🧹";
-    statusText.innerHTML =
-      "<strong>Places are hidden</strong><br>Your map is decluttered.";
+    showStatus(true);
   }
 
   function showResult(text, type) {
@@ -67,7 +82,35 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   // ─── Injected into the Google Maps page ───────────────────────────
+  // Runs in the page, so it cannot use anything defined outside this function.
+  // Errors are returned as message keys and translated by the popup.
   async function injectedToggle(hide) {
+    // Google Maps UI text, by interface language
+    const SAVED_LABELS = ["Saved", "저장됨"];
+    const HIDE_LABELS_KO = ["지도에서 숨기기"];
+    const SHOW_LABELS_KO = ["지도에서 보기", "지도에 표시"];
+
+    const targetText = hide ? "hide" : "show";
+    const koLabels = hide ? HIDE_LABELS_KO : SHOW_LABELS_KO;
+
+    // English matches loosely; Korean must match exactly, because "지도" and
+    // "보기" also appear in unrelated controls.
+    function matchesTarget(text) {
+      const txt = text.trim().toLowerCase();
+      return (txt.includes(targetText) && txt.includes("map")) || koLabels.includes(txt);
+    }
+
+    function isVisible(el) {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    }
+
+    function visibleMenuItems() {
+      return Array.from(
+        document.querySelectorAll('[role="menuitem"], [role="menuitemradio"], [role="option"]')
+      ).filter(isVisible);
+    }
+
     function sleep(ms) {
       return new Promise((r) => setTimeout(r, ms));
     }
@@ -90,13 +133,19 @@ document.addEventListener("DOMContentLoaded", async () => {
       // Google Maps renders sidebar items as various elements (a, div, button, etc.)
       let savedBtn = null;
 
+      // Language-independent: the sidebar button's own action name
+      savedBtn = document.querySelector('button[jsaction*="navigationrail.saved"]');
+      if (savedBtn) debug.push("Found via jsaction navigationrail.saved");
+
       // Strategy A: aria-label="Saved" on any element
-      savedBtn = document.querySelector('[aria-label="Saved"]');
-      if (savedBtn) debug.push("Found via aria-label='Saved': <" + savedBtn.tagName + ">");
+      if (!savedBtn) {
+        savedBtn = document.querySelector('[aria-label="Saved"], [aria-label="저장됨"]');
+        if (savedBtn) debug.push("Found via aria-label='Saved': <" + savedBtn.tagName + ">");
+      }
 
       // Strategy B: data-value="Saved"
       if (!savedBtn) {
-        savedBtn = document.querySelector('[data-value="Saved"]');
+        savedBtn = document.querySelector('[data-value="Saved"], [data-value="저장됨"]');
         if (savedBtn) debug.push("Found via data-value='Saved': <" + savedBtn.tagName + ">");
       }
 
@@ -111,7 +160,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             .join("")
             .trim();
           const fullText = el.textContent.trim();
-          if (ownText === "Saved" || fullText === "Saved") {
+          if (SAVED_LABELS.includes(ownText) || SAVED_LABELS.includes(fullText)) {
             savedBtn = el;
             debug.push("Found via text match on <" + el.tagName + "> ownText=" + JSON.stringify(ownText) + " fullText=" + JSON.stringify(fullText));
             break;
@@ -125,7 +174,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         let textNode;
         while ((textNode = walker.nextNode())) {
-          if (textNode.textContent.trim() === "Saved") {
+          if (SAVED_LABELS.includes(textNode.textContent.trim())) {
             let el = textNode.parentElement;
             debug.push("  Found text node 'Saved' inside <" + el.tagName + "> class=" + JSON.stringify((el.className || "").toString().substring(0, 60)));
             // Walk up to find the clickable ancestor
@@ -160,7 +209,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       // Strategy E: img/icon alt text
       if (!savedBtn) {
-        const imgs = document.querySelectorAll('img[alt="Saved"], img[aria-label="Saved"]');
+        const imgs = document.querySelectorAll('img[alt="Saved"], img[aria-label="Saved"], img[alt="저장됨"], img[aria-label="저장됨"]');
         if (imgs.length > 0) {
           savedBtn = imgs[0].closest('a, button, [role="tab"], [role="button"], [tabindex]') || imgs[0].parentElement;
           debug.push("Found via img alt='Saved': <" + savedBtn.tagName + ">");
@@ -185,7 +234,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         return {
           success: false,
           listsToggled: 0,
-          errors: ["Could not find 'Saved' button. Make sure you're signed into Google Maps and the sidebar is visible."],
+          errors: ["errNoSavedButton"],
           debug,
         };
       }
@@ -196,6 +245,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       // ── Step 2: Find the 3-dot / overflow menu buttons on each list ──
       const menuBtnSelectors = [
+        'button[aria-label="옵션 더보기"]',
         'button[aria-label*="options" i]',
         'button[aria-label*="Options" i]',
         'button[aria-label*="More actions" i]',
@@ -222,7 +272,7 @@ document.addEventListener("DOMContentLoaded", async () => {
           const label = (btn.getAttribute("aria-label") || "").toLowerCase();
           if (
             t === "⋮" || t === "⋯" || t === "..." ||
-            label.includes("more") ||
+            label.includes("more") || label.includes("더보기") ||
             (btn.querySelector("img, svg") && t === "" && btn.offsetWidth < 50)
           ) {
             if (!seen.has(btn)) {
@@ -242,7 +292,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         return {
           success: false,
           listsToggled: 0,
-          errors: ["Found Saved panel but no list menu buttons."],
+          errors: ["errNoMenuButtons"],
           debug,
         };
       }
@@ -256,7 +306,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
           // The context menu popup should now be visible.
           // Strategy: find the menu item containing "Hide on map" or "Show on map"
-          const targetText = hide ? "hide" : "show";
           let foundItem = null;
 
           // ── NEW ROBUST APPROACH for finding the menu item ──
@@ -264,17 +313,22 @@ document.addEventListener("DOMContentLoaded", async () => {
           // Google Maps may use divs, spans, or custom elements for menu items
 
           // Approach A: role="menuitem" (standard)
-          for (const item of document.querySelectorAll('[role="menuitem"], [role="menuitemradio"], [role="option"]')) {
+          const menuItems = visibleMenuItems();
+          for (const item of menuItems) {
             const txt = item.textContent.trim().toLowerCase();
-            if (txt.includes(targetText) && txt.includes("map")) {
+            if (matchesTarget(txt)) {
               foundItem = item;
               debug.push("  Found via role=menuitem: " + JSON.stringify(txt));
               break;
             }
           }
 
+          // If the menu was readable and has no matching item (list is empty or
+          // already in the requested state), don't guess with B and C.
+          const canGuess = menuItems.length === 0;
+
           // Approach B: any element in a popup/menu container
-          if (!foundItem) {
+          if (!foundItem && canGuess) {
             // Look for recently-appeared elements (popups, menus, overlays)
             const containers = document.querySelectorAll(
               '[role="menu"], [role="listbox"], [role="dialog"], ' +
@@ -290,8 +344,8 @@ document.addEventListener("DOMContentLoaded", async () => {
                   .map(n => n.textContent.trim().toLowerCase())
                   .join(" ");
                 if (
-                  (ownText.includes(targetText) && ownText.includes("map")) ||
-                  (txt.includes(targetText) && txt.includes("map") && txt.length < 50)
+                  matchesTarget(ownText) ||
+                  (matchesTarget(txt) && txt.length < 50)
                 ) {
                   foundItem = child;
                   debug.push("  Found in container: tag=" + child.tagName + " text=" + JSON.stringify(txt.substring(0, 60)));
@@ -303,14 +357,14 @@ document.addEventListener("DOMContentLoaded", async () => {
           }
 
           // Approach C: TreeWalker — scan the ENTIRE page for small elements with the target text
-          if (!foundItem) {
+          if (!foundItem && canGuess) {
             debug.push("  TreeWalker full-page scan...");
             const candidates = [];
             const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT);
             let node;
             while ((node = walker.nextNode())) {
               const txt = node.textContent.trim().toLowerCase();
-              if (txt.includes(targetText) && txt.includes("map") && txt.length < 80) {
+              if (matchesTarget(txt) && txt.length < 80) {
                 // Check if this element is currently visible
                 const rect = node.getBoundingClientRect();
                 if (rect.width > 0 && rect.height > 0) {
@@ -344,8 +398,8 @@ document.addEventListener("DOMContentLoaded", async () => {
             // Prefer: clickable > has own text > smallest area (most specific)
             candidates.sort((a, b) => {
               if (a.isClickable !== b.isClickable) return a.isClickable ? -1 : 1;
-              const aOwn = a.ownText.includes(targetText) && a.ownText.includes("map");
-              const bOwn = b.ownText.includes(targetText) && b.ownText.includes("map");
+              const aOwn = matchesTarget(a.ownText);
+              const bOwn = matchesTarget(b.ownText);
               if (aOwn !== bOwn) return aOwn ? -1 : 1;
               return a.area - b.area;
             });
@@ -397,6 +451,11 @@ document.addEventListener("DOMContentLoaded", async () => {
             // Press Escape to close
             document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
             await sleep(500);
+            // Maps may ignore the synthetic Escape; the menu button also closes it
+            if (visibleMenuItems().length > 0) {
+              realClick(menuButtons[i]);
+              await sleep(500);
+            }
           }
         } catch (e) {
           errors.push("Error on menu " + i + ": " + e.message);
@@ -407,8 +466,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       // ── Step 4: Close the saved panel ──
       await sleep(500);
       const backBtn =
-        document.querySelector('button[aria-label="Back"]') ||
-        document.querySelector('button[aria-label="Close"]');
+        Array.from(document.querySelectorAll('button[aria-label="Back"], button[aria-label="뒤로"]')).find(isVisible) ||
+        Array.from(document.querySelectorAll('button[aria-label="Close"], button[aria-label="닫기"]')).find(isVisible);
       if (backBtn) {
         realClick(backBtn);
       } else {
@@ -456,45 +515,30 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (result && result.success) {
         await chrome.storage.local.set({ declutterHidden: hide });
 
-        if (hide) {
-          statusIcon.textContent = "🧹";
-          statusText.innerHTML =
-            "<strong>Places are hidden</strong><br>Your map is decluttered.";
-          showResult(
-            "\u2713 Toggled " + result.listsToggled + " list(s) to hidden.",
-            "success"
-          );
-        } else {
-          statusIcon.textContent = "📍";
-          statusText.innerHTML =
-            "<strong>Places are visible</strong><br>All saved lists shown on map.";
-          showResult(
-            "\u2713 Toggled " + result.listsToggled + " list(s) back to visible.",
-            "success"
-          );
-        }
+        showStatus(hide);
+        showResult(
+          t(hide ? "resultHidden" : "resultShown", result.listsToggled),
+          "success"
+        );
       } else if (result) {
         const errText = result.errors.length
-          ? result.errors.join(" ")
-          : "No lists were toggled.";
+          ? result.errors.map((e) => t(e) || e).join(" ")
+          : t("errNoneToggled");
 
         if (result.listsToggled > 0) {
           showResult(
-            "Partially done: " + result.listsToggled + " list(s) toggled. " + errText,
+            t("resultPartial", result.listsToggled, errText),
             "info"
           );
         } else {
           showResult(errText, "error");
         }
       } else {
-        showResult(
-          "No result returned from the page. Try refreshing Google Maps.",
-          "error"
-        );
+        showResult(t("errNoResult"), "error");
       }
     } catch (e) {
       console.error("Toggle error:", e);
-      showResult("Script injection failed: " + e.message, "error");
+      showResult(t("errInjection", e.message), "error");
       appendDebug("INJECTION ERROR: " + e.message);
     } finally {
       setLoading(btn, false);
